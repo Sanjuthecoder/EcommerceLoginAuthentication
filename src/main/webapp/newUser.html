@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>New User</title>
+</head>
+<body>
+	<form action="Register" method="Get"> 
+UserName : <input type="text" name="userName" /><br/> 
+Password : <input type="password" id="password" name="password" /><br/>
+Confirm Password : <input type="password" id="confirmPassword" onblur="isSamePassword()" name="confirmPassword" required /><br/>
+Email: <input type="email" name="email">
+Mobile No.: <input type="number" name="mobileNo"> 
+<input type="submit" value="Register"/>
+
+
+</form>
+<script>
+	function isSamePassword(){
+		
+		let pass = document.getElementById("password");
+		let cnfPass = document.getElementById("confirmPassword");
+		if(pass.value != cnfPass.value){
+			alert("password should be same");
+			cnfPass.value="";
+			pass.value="";
+			
+		}
+		
+	}
+</script> 
+</body>
+</html>
