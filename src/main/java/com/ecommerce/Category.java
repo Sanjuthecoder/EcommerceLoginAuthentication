@@ -8,6 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -17,20 +19,51 @@ import jakarta.servlet.http.HttpServletResponse;
 @WebServlet("/Category")
 public class Category extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-       
+	Connection connection = null; 
+	PreparedStatement psCategory =  null; 
    
-   
+	@Override
+	public void init(ServletConfig config) throws ServletException {
+		// TODO Auto-generated method stub
+		super.init(config);
+
+		try {
+			ServletContext application = getServletContext();
+			Class.forName(application.getInitParameter("driverClass"));
+			
+			connection = DriverManager.getConnection(application.getInitParameter("dbUrl"), application.getInitParameter("dbUserName"), application.getInitParameter("dbPassword"));
+			 psCategory = connection.prepareStatement("select * from category");
+		} catch (ClassNotFoundException|SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			throw new ServletException("Failed to intialize Authentication",e);
+		} 
+
+	}
+	
+	@Override
+	public void destroy() {
+		super.destroy();
+		try {
+			
+			if (psCategory != null)
+				psCategory.close();
+			if (connection != null)
+				connection.close();
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		//set the connection
-		Connection connection = null; 
-		PreparedStatement psCategory =  null; 
+		
 		ResultSet resultCategory = null; 
 		try { 
 			//load the driver
-		Class.forName("com.mysql.cj.jdbc.Driver"); 
-		connection = DriverManager.getConnection("jdbc:mysql://localhost/batch2","dacbatch2","dac@batch2");
 		
-		psCategory = connection.prepareStatement("select * from category"); 
+		
+		 
 		PrintWriter out = response.getWriter(); 
 		String userName = request.getParameter("userName"); 
 		out.println("<html>"); 
@@ -55,9 +88,6 @@ public class Category extends HttpServlet {
 		out.println("</table>"); 
 		out.println("</body>"); 
 		out.println("</html>"); 
-		} catch (ClassNotFoundException e) { 
-		// TODO Auto-generated catch block 
-		e.printStackTrace(); 
 		} catch (SQLException e) { 
 		// TODO Auto-generated catch block 
 		e.printStackTrace(); 
@@ -65,21 +95,7 @@ public class Category extends HttpServlet {
 		// TODO Auto-generated catch block 
 		e.printStackTrace(); 
 		} 
-		finally 
-		{ 
-		try { 
-		if(resultCategory!=null) 
-		     resultCategory.close(); 
-		    if(psCategory!=null) 
-		     psCategory.close(); 
-		    if(connection!=null) 
-		     connection.close(); 
-		   } catch (SQLException e) { 
-		    // TODO Auto-generated catch block 
-		    e.printStackTrace(); 
-		   } 
-		     
-		  }
+		
 	}
 
 

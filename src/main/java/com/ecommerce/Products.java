@@ -8,6 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -18,16 +20,52 @@ import jakarta.servlet.http.HttpServletResponse;
 @WebServlet("/Products")
 public class Products extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-  
+	Connection connection = null;
+	PreparedStatement psProducts = null;
+	
+	@Override
+	public void init(ServletConfig config) throws ServletException {
+		// TODO Auto-generated method stub
+		super.init(config);
+
+		try {
+			ServletContext application = getServletContext();
+			Class.forName(application.getInitParameter("driverClass"));
+			
+			connection = DriverManager.getConnection(application.getInitParameter("dbUrl"), application.getInitParameter("dbUserName"), application.getInitParameter("dbPassword"));
+		} catch (ClassNotFoundException|SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			throw new ServletException("Failed to intialize Authentication",e);
+		} 
+
+	}
+	
+	@Override
+	public void destroy() {
+		super.destroy();
+		try {
+			
+			if (psProducts != null)
+				psProducts.close();
+			if (connection != null)
+				connection.close();
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+
+	
+	
+	
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		//have to set the connection
-		Connection connection = null;
-		PreparedStatement psProducts = null;
+		
 		ResultSet rsProducts = null;
 		try {
-			//load the driver
-			Class.forName("com.mysql.cj.jdbc.Driver"); 
-			connection = DriverManager.getConnection("jdbc:mysql://localhost/batch2","dacbatch2","dac@batch2");
+			
+			
 			psProducts = connection.prepareStatement("select * from products where customerId=?");
 			
 			String tmpId = request.getParameter("catId"); 
@@ -64,7 +102,7 @@ public class Products extends HttpServlet {
 			out.println("</table>"); 
 			out.println("</body>"); 
 			out.println("</html>"); 
-		} catch (ClassNotFoundException | SQLException e) {
+		} catch ( SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}

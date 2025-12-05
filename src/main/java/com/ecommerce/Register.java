@@ -1,5 +1,7 @@
 package com.ecommerce;
 
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -17,20 +19,51 @@ import java.sql.SQLException;
 @WebServlet("/Register")
 public class Register extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-       
+	Connection connection = null; 
+	  PreparedStatement psRegisterUser =  null;  
    
+	  @Override
+		public void init(ServletConfig config) throws ServletException {
+			// TODO Auto-generated method stub
+			super.init(config);
+
+			try {
+				ServletContext application = getServletContext();
+				Class.forName(application.getInitParameter("driverClass"));
+				
+				connection = DriverManager.getConnection(application.getInitParameter("dbUrl"), application.getInitParameter("dbUserName"), application.getInitParameter("dbPassword"));
+				psRegisterUser = connection.prepareStatement("select * from users where UsernAme=? and password=?");
+			} catch (ClassNotFoundException|SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+				throw new ServletException("Failed to intialize Authentication",e);
+			} 
+
+		}
+		
+		@Override
+		public void destroy() {
+			super.destroy();
+			try {
+				
+				if (psRegisterUser != null)
+					psRegisterUser.close();
+				if (connection != null)
+					connection.close();
+			} catch (SQLException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+
+	  
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		Connection connection = null; 
-		  PreparedStatement psRegisterUser =  null; 
+		
 		  PreparedStatement psSelect = null;
 		  int resultRegister =0 ; 
 		   System.out.println("in servlet");
 		 
-		   try {
-			Class.forName("com.mysql.cj.jdbc.Driver"); 
-			    
-			   connection = DriverManager.getConnection("jdbc:mysql://localhost/batch2","dacbatch2","dac@batch2"); 
-			    
+		   try {			    
 			   psRegisterUser = connection.prepareStatement("insert into users (userName,password,email,mobileNo) values (?,?,?,?)"); 
 			   psRegisterUser.setString(1,new String(request.getParameter("userName")));
 			   psRegisterUser.setString(2, new String(request.getParameter("password")));
@@ -56,13 +89,13 @@ public class Register extends HttpServlet {
 ;			   resultRegister = psRegisterUser.executeUpdate();
 			   if(resultRegister>0) {
 			   out.println(request.getParameter("userName") + "has been added");
-//			   response.sendRedirect("Login.html");
+			   response.sendRedirect("Login.html");
 			   }
 			   else {
 				   out.println("Unsuccessful");
 			   }
 			 }
-		} catch (ClassNotFoundException | SQLException e) {
+		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		} 
